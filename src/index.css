@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --orange: #ff5c00;
+  --orange-ink: #d94c00;
+  --paper: #faf9f6;
+  --surface: #f2f0ec;
+  --ink: #111110;
+  --ink-2: #4a4945;
+  --ink-3: #6e6c66;
+  --dark: #141413;
+  --dark-surface: #1e1e1c;
+  --line: rgba(17, 17, 16, 0.09);
+  --line-dark: rgba(255, 255, 255, 0.1);
+}
+
+html.dark {
+  --paper: #0f0f0e;
+  --surface: #1a1a18;
+  --ink: #f5f4f0;
+  --ink-2: #b8b6af;
+  --ink-3: #8c8a82;
+  --line: rgba(255, 255, 255, 0.1);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.font-display {
+  font-family: 'Changa One', 'Noto Sans', sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 0.96;
+}
+
+.font-body {
+  font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Diagonal left-to-right orange water-flow hover fill for all buttons */
+.btn-water {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-water::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at 28% 50%, #ff8238 0%, #ff5c00 45%, #e65100 100%);
+  border-radius: 38%;
+  transform: translate(-88%, 78%) rotate(-18deg);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn-water:hover::before {
+  transform: translate(-20%, -18%) rotate(12deg);
+}
+
+.btn-water:hover {
+  color: #ffffff !important;
+  border-color: #ff5c00 !important;
+}
+
+/* Playful hover sprinkles radiating around buttons */
+.btn-sprinkle-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.btn-sprinkle {
+  position: absolute;
+  pointer-events: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #ff5c00;
+  opacity: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+.btn-sprinkle-wrap:hover .btn-sprinkle {
+  opacity: 1;
+}
+
+.btn-sprinkle-wrap:hover .sp-1 {
+  transform: translate(-62px, -30px) scale(1);
+}
+.btn-sprinkle-wrap:hover .sp-2 {
+  transform: translate(-18px, -34px) scale(0.85);
+  background: #FFB347;
+}
+.btn-sprinkle-wrap:hover .sp-3 {
+  transform: translate(56px, -28px) scale(1.05);
+}
+.btn-sprinkle-wrap:hover .sp-4 {
+  transform: translate(68px, 6px) scale(0.75);
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(255,92,0, 0.4);
+}
+.btn-sprinkle-wrap:hover .sp-5 {
+  transform: translate(40px, 28px) scale(0.9);
+  background: #FFB347;
+}
+.btn-sprinkle-wrap:hover .sp-6 {
+  transform: translate(-48px, 26px) scale(0.95);
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(255,92,0, 0.4);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
