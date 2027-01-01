@@ -175,7 +175,6 @@ export default function CaseStudy() {
                 alt={detail.coverAlt}
                 loading="eager"
                 decoding="async"
-                fetchPriority="high"
                 className="block h-auto w-full max-w-full rounded-xl object-cover"
               />
             </div>

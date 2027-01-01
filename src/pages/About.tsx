@@ -110,7 +110,6 @@ export default function About() {
               alt="3D designer character"
               loading="eager"
               decoding="async"
-              fetchPriority="high"
               className="h-auto w-[108%] max-w-none translate-y-[15%] object-contain object-bottom select-none sm:w-[112%] md:w-[122%] lg:w-[118%] md:-mr-6 lg:-mr-10"
             />
           </Reveal>

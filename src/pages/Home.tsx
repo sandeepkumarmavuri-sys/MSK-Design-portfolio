@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
-  CAPABILITIES,
   PROJECTS,
   ROLE_TITLES,
   SITE,
@@ -18,6 +17,7 @@ import {
 } from '../components/MotionPrimitives';
 import { ProjectImage } from '../components/ProjectMockup';
 import { DottedGradientBlob } from '../components/DottedGradientBlob';
+import { HeroToolOrbit } from '../components/HeroToolOrbit';
 
 /** Crisp looping typewriter heading: Your turn → Say hello → We'll build together */
 const CTA_PHRASES = ['Your turn', 'Say hello', "We'll build together"] as const;
@@ -207,35 +207,6 @@ export default function Home() {
   const workX = useTransform(workProgress, [0, 1], [0, -maxWorkScroll]);
   const workBar = useTransform(workProgress, [0, 1], [0.12, 1]);
 
-  // What I do: white section pinned at top while scrolling 01 → 04
-  const capSectionRef = useRef<HTMLDivElement>(null);
-  const [activeCap, setActiveCap] = useState(0);
-  const { scrollYProgress: capProgress } = useScroll({
-    target: capSectionRef,
-    offset: ['start start', 'end end'],
-  });
-
-  useEffect(() => {
-    return capProgress.on('change', (v) => {
-      const idx = Math.min(3, Math.max(0, Math.floor(v * 3.999)));
-      setActiveCap(idx);
-    });
-  }, [capProgress]);
-
-  const handleCapClick = (idx: number) => {
-    setActiveCap(idx);
-    if (!capSectionRef.current) return;
-    const rect = capSectionRef.current.getBoundingClientRect();
-    const sectionTop = window.scrollY + rect.top;
-    const scrollable = capSectionRef.current.offsetHeight - window.innerHeight;
-    if (scrollable > 0) {
-      window.scrollTo({
-        top: sectionTop + (idx / 3.4) * scrollable,
-        behavior: 'smooth',
-      });
-    }
-  };
-
   return (
     <div className="w-full">
       {/* 1. HERO — Sticky on desktop so "The approach" slides smoothly up over it; normal flow on mobile/tablet so buttons are always reachable */}
@@ -291,23 +262,24 @@ export default function Home() {
             </motion.div>
           </div>
 
-          {/* 3D designer working at desk illustration */}
+          {/* 3D designer working at desk illustration with diagonal 3D orbiting tool logos */}
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.14, ease: EASE }}
             className="order-2 flex items-end justify-center lg:col-span-6 lg:justify-end"
           >
-            <motion.img
-              src="/images/hero-designer-desk.png"
-              alt="3D designer working on laptop at desk"
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-auto w-[118%] max-w-none -mx-[9%] object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.16)] select-none sm:mx-0 sm:w-[108%] sm:max-w-[720px] md:max-w-[820px] lg:w-[122%] lg:max-w-none lg:-mr-12 xl:w-[126%] xl:-mr-16"
-            />
+            <HeroToolOrbit className="w-full">
+              <motion.img
+                src="/images/hero-designer-desk.png"
+                alt="3D designer working on laptop at desk"
+                loading="eager"
+                decoding="async"
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+                className="h-auto w-[118%] max-w-none -mx-[9%] object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.16)] select-none sm:mx-0 sm:w-[108%] sm:max-w-[720px] md:max-w-[820px] lg:w-[122%] lg:max-w-none lg:-mr-12 xl:w-[126%] xl:-mr-16"
+              />
+            </HeroToolOrbit>
           </motion.div>
         </div>
       </section>
@@ -499,160 +471,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. WHAT I DO — WHITE section with dark/orange compass & blurry number reveal */}
-      <section
-        ref={capSectionRef}
-        className="relative z-10 bg-white text-[#111110] transition-colors dark:bg-[#0F0F0E] dark:text-[#F5F4F0] lg:h-[260vh]"
-      >
-        <div className="px-6 py-16 md:px-10 lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:items-center lg:py-10">
-          <div className="mx-auto grid w-full max-w-[1440px] items-center gap-10 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-6">
-              <div>
-                <Eyebrow>What I do</Eyebrow>
-                <Reveal className="mt-3">
-                  <h2 className="font-display text-5xl sm:text-6xl md:text-7xl">
-                    Four things I focus on
-                  </h2>
-                </Reveal>
-              </div>
-
-              <div className="border-t border-[#111110]/12 pt-6 dark:border-white/15">
-                <div className="tabular-nums text-sm text-[#FF5C00]">
-                  {CAPABILITIES[activeCap].number} / 04
-                </div>
-                <motion.div
-                  key={activeCap}
-                  initial={{ opacity: 0, filter: 'blur(10px)', y: 12 }}
-                  animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                  transition={{ duration: 0.35, ease: EASE }}
-                  className="mt-2"
-                >
-                  <h3 className="font-display text-4xl sm:text-5xl">
-                    {CAPABILITIES[activeCap].title}
-                  </h3>
-                  <p className="mt-3 max-w-lg text-base leading-relaxed text-[#4A4945] dark:text-[#B8B6AF] md:text-lg">
-                    {CAPABILITIES[activeCap].description}
-                  </p>
-                </motion.div>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {CAPABILITIES.map((cap, idx) => (
-                    <button
-                      key={cap.number}
-                      type="button"
-                      onClick={() => handleCapClick(idx)}
-                      className={`cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition-colors ${
-                        idx === activeCap
-                          ? 'bg-[#FF5C00] text-[#141413]'
-                          : 'bg-[#111110]/6 text-[#111110] hover:bg-[#111110]/12 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
-                      }`}
-                    >
-                      {cap.number} · {cap.shortLabel}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-center lg:col-span-6">
-              <div className="relative flex h-[270px] w-[270px] items-center justify-center sm:h-[380px] sm:w-[380px] md:h-[440px] md:w-[440px] lg:h-[500px] lg:w-[500px]">
-                {/* Fixed north pointer */}
-                <div className="absolute -top-3 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center">
-                  <div className="h-5 w-5 rotate-45 bg-[#FF5C00] shadow-md" />
-                  <div className="-mt-1 h-4 w-0.5 bg-[#FF5C00]" />
-                </div>
-
-                {/* Outer subtle compass ring */}
-                <div className="pointer-events-none absolute inset-0 rounded-full border border-[#111110]/12 dark:border-white/15" />
-
-                {/* Rotating compass bezel with 24 ticks + cardinal labels */}
-                <motion.div
-                  animate={{ rotate: activeCap * 90 }}
-                  transition={{ duration: 0.65, ease: EASE }}
-                  className="relative h-[92%] w-[92%] rounded-full border-2 border-[#111110]/20 bg-[#FAF9F6] dark:border-white/25 dark:bg-[#1A1A18]"
-                >
-                  {Array.from({ length: 24 }).map((_, t) => {
-                    const isMajor = t % 6 === 0;
-                    return (
-                      <div
-                        key={t}
-                        style={{ transform: `rotate(${t * 15}deg)` }}
-                        className="pointer-events-none absolute inset-0 flex justify-center"
-                      >
-                        <span
-                          className={`mt-1.5 rounded-full ${
-                            isMajor
-                              ? 'h-4 w-[3px] bg-[#FF5C00]'
-                              : 'h-2.5 w-[1.5px] bg-[#111110]/25 dark:bg-white/30'
-                          }`}
-                        />
-                      </div>
-                    );
-                  })}
-
-                  <div className="pointer-events-none absolute top-10 bottom-10 left-1/2 w-px -translate-x-1/2 bg-[#111110]/10 dark:bg-white/10" />
-                  <div className="pointer-events-none absolute left-10 right-10 top-1/2 h-px -translate-y-1/2 bg-[#111110]/10 dark:bg-white/10" />
-
-                  {CAPABILITIES.map((cap, idx) => {
-                    const positions = [
-                      'top-8 left-1/2 -translate-x-1/2',
-                      'right-7 top-1/2 -translate-y-1/2 rotate-90',
-                      'bottom-8 left-1/2 -translate-x-1/2 rotate-180',
-                      'left-7 top-1/2 -translate-y-1/2 -rotate-90',
-                    ];
-                    return (
-                      <button
-                        key={cap.number}
-                        type="button"
-                        onClick={() => handleCapClick(idx)}
-                        className={`absolute cursor-pointer text-xs font-semibold uppercase tracking-[0.14em] transition-colors sm:text-sm ${
-                          positions[idx]
-                        } ${
-                          idx === activeCap
-                            ? 'text-[#FF5C00]'
-                            : 'text-[#111110]/45 hover:text-[#111110] dark:text-white/45 dark:hover:text-white'
-                        }`}
-                      >
-                        {cap.shortLabel}
-                      </button>
-                    );
-                  })}
-                </motion.div>
-
-                {/* Rotating subtle compass needle */}
-                <motion.div
-                  animate={{ rotate: activeCap * 90 }}
-                  transition={{ duration: 0.65, ease: EASE }}
-                  className="pointer-events-none absolute flex h-[56%] w-2 flex-col items-center justify-between"
-                >
-                  <div className="h-0 w-0 border-x-[6px] border-b-[16px] border-x-transparent border-b-[#FF5C00]" />
-                  <div className="h-0 w-0 border-x-[6px] border-t-[16px] border-x-transparent border-t-[#111110]/30 dark:border-t-white/30" />
-                </motion.div>
-
-                {/* Center hub with BLUR scroll transition when number changes */}
-                <button
-                  type="button"
-                  onClick={() => handleCapClick((activeCap + 1) % 4)}
-                  className="absolute z-10 flex h-32 w-32 cursor-pointer flex-col items-center justify-center rounded-full bg-[#141413] text-white shadow-[0_16px_40px_rgba(0,0,0,0.2)] transition-transform duration-200 hover:scale-[1.03] dark:bg-[#FAF9F6] dark:text-[#111110] sm:h-40 sm:w-40"
-                >
-                  <motion.span
-                    key={activeCap}
-                    initial={{ opacity: 0, filter: 'blur(12px)', y: 12 }}
-                    animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                    transition={{ duration: 0.35, ease: EASE }}
-                    className="font-display text-6xl text-[#FF5C00] sm:text-7xl"
-                  >
-                    {CAPABILITIES[activeCap].number}
-                  </motion.span>
-                  <span className="text-[11px] font-medium opacity-70">Scroll or tap</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. PLAYFUL INTERACTIVE CTA (How I work removed) */}
+      {/* 4. PLAYFUL INTERACTIVE CTA */}
       <YourTurnInteractive />
     </div>
   );
