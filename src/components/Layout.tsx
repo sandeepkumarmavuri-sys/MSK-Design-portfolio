@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion';
-import { Menu, X, ArrowUpRight, ArrowUp, Check, Copy, Download, Moon, Sun } from 'lucide-react';
+import { Menu, X, ArrowUpRight, ArrowUp, Check, Copy, Moon, Sun } from 'lucide-react';
 import { SITE } from '../data/portfolio';
 import { EASE, Sprinkles } from './MotionPrimitives';
 import { GlowingCursor } from './GlowingCursor';
@@ -52,24 +52,15 @@ function buildRoundedStarPath(
 
 const DECAGON_STAR_PATH = buildRoundedStarPath(10, 49, 37.5, 0.26);
 
-function DecagonalStarBadge({
-  line1,
-  line2,
-  className,
-  rotateRange,
-  rotateDuration,
-  entranceDelay,
-  containerRef,
-}: {
-  line1: string;
-  line2: string;
-  className: string;
-  rotateRange: [number, number, number];
-  rotateDuration: number;
-  entranceDelay: number;
-  containerRef: React.RefObject<HTMLDivElement | null>;
-}) {
+const REPEL_RADIUS = 110;
+const MAX_SHIFT = 68;
+
+function useRepelDodge(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  className: string,
+) {
   const badgeRef = useRef<HTMLDivElement>(null);
+  const dodgeTimerRef = useRef<number | null>(null);
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
   const x = useSpring(rawX, { stiffness: 520, damping: 24, mass: 0.4 });
@@ -78,9 +69,6 @@ function DecagonalStarBadge({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
-    const REPEL_RADIUS = 110;
-    const MAX_SHIFT = 68;
 
     const handleMove = (e: PointerEvent) => {
       const el = badgeRef.current;
@@ -111,22 +99,51 @@ function DecagonalStarBadge({
       rawY.set(0);
     };
 
-    container.addEventListener('pointermove', handleMove);
+    container.addEventListener('pointermove', handleMove, { passive: true });
     container.addEventListener('pointerleave', handleLeave);
     return () => {
       container.removeEventListener('pointermove', handleMove);
       container.removeEventListener('pointerleave', handleLeave);
+      if (dodgeTimerRef.current !== null) {
+        window.clearTimeout(dodgeTimerRef.current);
+      }
     };
   }, [containerRef, rawX, rawY]);
 
   const handleTouchDodge = () => {
+    if (dodgeTimerRef.current !== null) {
+      window.clearTimeout(dodgeTimerRef.current);
+    }
     rawX.set(className.includes('left') ? 42 : -42);
     rawY.set(className.includes('top') ? -28 : 28);
-    window.setTimeout(() => {
+    dodgeTimerRef.current = window.setTimeout(() => {
       rawX.set(0);
       rawY.set(0);
+      dodgeTimerRef.current = null;
     }, 180);
   };
+
+  return { badgeRef, x, y, handleTouchDodge };
+}
+
+function DecagonalStarBadge({
+  line1,
+  line2,
+  className,
+  rotateRange,
+  rotateDuration,
+  entranceDelay,
+  containerRef,
+}: {
+  line1: string;
+  line2: string;
+  className: string;
+  rotateRange: [number, number, number];
+  rotateDuration: number;
+  entranceDelay: number;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const { badgeRef, x, y, handleTouchDodge } = useRepelDodge(containerRef, className);
 
   return (
     <motion.div
@@ -184,63 +201,7 @@ function UntouchableCharacterBadge({
   entranceDelay: number;
   containerRef: React.RefObject<HTMLDivElement | null>;
 }) {
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const x = useSpring(rawX, { stiffness: 520, damping: 24, mass: 0.4 });
-  const y = useSpring(rawY, { stiffness: 520, damping: 24, mass: 0.4 });
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const REPEL_RADIUS = 110;
-    const MAX_SHIFT = 68;
-
-    const handleMove = (e: PointerEvent) => {
-      const el = badgeRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const curX = rawX.get();
-      const curY = rawY.get();
-      const centerX = rect.left + rect.width / 2 - curX;
-      const centerY = rect.top + rect.height / 2 - curY;
-      const dx = centerX - e.clientX;
-      const dy = centerY - e.clientY;
-      const dist = Math.hypot(dx, dy);
-
-      if (dist < REPEL_RADIUS && dist > 0.001) {
-        const strength = (REPEL_RADIUS - dist) / REPEL_RADIUS;
-        const shift = strength * MAX_SHIFT;
-        rawX.set((dx / dist) * shift);
-        rawY.set((dy / dist) * shift);
-      } else {
-        rawX.set(0);
-        rawY.set(0);
-      }
-    };
-
-    const handleLeave = () => {
-      rawX.set(0);
-      rawY.set(0);
-    };
-
-    container.addEventListener('pointermove', handleMove);
-    container.addEventListener('pointerleave', handleLeave);
-    return () => {
-      container.removeEventListener('pointermove', handleMove);
-      container.removeEventListener('pointerleave', handleLeave);
-    };
-  }, [containerRef, rawX, rawY]);
-
-  const handleTouchDodge = () => {
-    rawX.set(className.includes('left') ? 42 : -42);
-    rawY.set(className.includes('top') ? -28 : 28);
-    window.setTimeout(() => {
-      rawX.set(0);
-      rawY.set(0);
-    }, 180);
-  };
+  const { badgeRef, x, y, handleTouchDodge } = useRepelDodge(containerRef, className);
 
   return (
     <motion.div
@@ -264,6 +225,8 @@ function UntouchableCharacterBadge({
         <img
           src={src}
           alt={alt}
+          loading="lazy"
+          decoding="async"
           className={`h-auto w-full object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.48)] select-none ${
             flipX ? '-scale-x-100' : ''
           }`}
@@ -278,9 +241,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const [copied, setCopied] = useState(false);
   const footerWordmarkRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
   const [isDark, setIsDark] = useState(() => {
     if (typeof window === 'undefined') return false;
-    return localStorage.getItem('msk-theme') === 'dark';
+    try {
+      return localStorage.getItem('msk-theme') === 'dark';
+    } catch {
+      return false;
+    }
   });
   const { pathname } = useLocation();
   const isOrangeHero =
@@ -290,7 +258,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
-    localStorage.setItem('msk-theme', isDark ? 'dark' : 'light');
+    try {
+      localStorage.setItem('msk-theme', isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
   }, [isDark]);
 
   useEffect(() => {
@@ -328,10 +300,38 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   const copyEmail = () => {
-    navigator.clipboard?.writeText(SITE.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (!navigator.clipboard?.writeText) return;
+    navigator.clipboard
+      .writeText(SITE.email)
+      .then(() => {
+        setCopied(true);
+        if (copyTimerRef.current !== null) {
+          window.clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = window.setTimeout(() => {
+          setCopied(false);
+          copyTimerRef.current = null;
+        }, 2000);
+      })
+      .catch(() => {});
   };
 
   return (
@@ -412,6 +412,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
             initial={{ opacity: 0, clipPath: 'circle(0% at 64px 40px)' }}
             animate={{ opacity: 1, clipPath: 'circle(155% at 64px 40px)' }}
             exit={{ opacity: 0, clipPath: 'circle(0% at 64px 40px)' }}
@@ -492,16 +495,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       key={s.label}
                       href={s.url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="btn-water rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white/90 transition-colors md:px-4 md:py-1.5 md:text-xs"
                     >
                       {s.label}
                     </a>
                   ))}
                   <a
-                    href="https://drive.google.com/file/d/1VHNgcQeeNG66pRImpfs4UxXOwicOO6mQ/view?usp=drivesdk"
+                    href={SITE.resumeUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="btn-water inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-medium text-white transition-colors md:px-4 md:py-1.5 md:text-xs"
                   >
                     <span>Resume</span>
@@ -549,7 +552,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <a
                       href={s.url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 transition-colors hover:text-[#FF5C00]"
                     >
                       {s.label}

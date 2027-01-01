@@ -31,6 +31,8 @@ export const SITE = {
   fullName: 'Sandeep Kumar Mavuri',
   avatar: '/images/avatar.jpeg',
   email: 'sandeepkumarmavuri@gmail.com',
+  resumeUrl:
+    'https://drive.google.com/file/d/1VHNgcQeeNG66pRImpfs4UxXOwicOO6mQ/view?usp=drivesdk',
   availability: 'Open to work',
   social: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/sandeep-kumar-product-designer/' },

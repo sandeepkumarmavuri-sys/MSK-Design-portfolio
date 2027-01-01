@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import {
   CAPABILITIES,
   PROJECTS,
   ROLE_TITLES,
+  SITE,
 } from '../data/portfolio';
-import { EASE, Eyebrow, PillButton, Reveal, RoleCycler } from '../components/MotionPrimitives';
+import {
+  EASE,
+  Eyebrow,
+  PillButton,
+  Reveal,
+  RoleCycler,
+  useTypewriter,
+} from '../components/MotionPrimitives';
 import { ProjectImage } from '../components/ProjectMockup';
 import { DottedGradientBlob } from '../components/DottedGradientBlob';
 
@@ -15,39 +23,12 @@ import { DottedGradientBlob } from '../components/DottedGradientBlob';
 const CTA_PHRASES = ['Your turn', 'Say hello', "We'll build together"] as const;
 
 function TypingHeadline() {
-  const [phraseIdx, setPhraseIdx] = useState(0);
-  const [displayed, setDisplayed] = useState('');
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    const current = CTA_PHRASES[phraseIdx];
-    let delay = deleting ? 38 : 68;
-
-    if (!deleting && displayed === current) {
-      delay = 1000;
-    } else if (deleting && displayed === '') {
-      delay = 220;
-    }
-
-    const timer = setTimeout(() => {
-      if (!deleting) {
-        if (displayed.length < current.length) {
-          setDisplayed(current.slice(0, displayed.length + 1));
-        } else {
-          setDeleting(true);
-        }
-      } else {
-        if (displayed.length > 0) {
-          setDisplayed(current.slice(0, displayed.length - 1));
-        } else {
-          setDeleting(false);
-          setPhraseIdx((i) => (i + 1) % CTA_PHRASES.length);
-        }
-      }
-    }, delay);
-
-    return () => clearTimeout(timer);
-  }, [displayed, deleting, phraseIdx]);
+  const displayed = useTypewriter(CTA_PHRASES, {
+    typeSpeed: 68,
+    deleteSpeed: 38,
+    pauseMs: 1000,
+    restartMs: 220,
+  });
 
   return (
     <h2 className="font-display min-h-[1.08em] text-4xl sm:text-6xl md:text-8xl">
@@ -66,8 +47,52 @@ const FLOATING_EMOJIS = [
   { emoji: '🎯', pos: 'top-[48%] right-[5%] hidden sm:flex', size: 'text-3xl md:text-5xl', depth: -1.2, rot: 16 },
 ];
 
+function ParallaxEmoji({
+  item,
+  index,
+  mouseX,
+  mouseY,
+}: {
+  item: (typeof FLOATING_EMOJIS)[number];
+  index: number;
+  mouseX: ReturnType<typeof useSpring>;
+  mouseY: ReturnType<typeof useSpring>;
+}) {
+  const x = useTransform(mouseX, (v) => v * item.depth);
+  const yOffset = useTransform(mouseY, (v) => v * item.depth);
+
+  return (
+    <motion.div
+      style={{ x, y: yOffset }}
+      className={`absolute ${item.pos} ${item.size} z-20 will-change-transform`}
+    >
+      <motion.div
+        animate={{
+          y: [-6, 8, -6],
+          rotate: [item.rot - 4, item.rot + 4, item.rot - 4],
+        }}
+        whileHover={{ scale: 1.25, rotate: item.rot + 12 }}
+        transition={{
+          y: { duration: 4.2 + index * 0.4, repeat: Infinity, ease: 'easeInOut' },
+          rotate: { duration: 4.8 + index * 0.3, repeat: Infinity, ease: 'easeInOut' },
+        }}
+        className="flex select-none items-center justify-center rounded-3xl bg-white/15 p-3 shadow-[0_18px_36px_rgba(0,0,0,0.18)] backdrop-blur-md ring-1 ring-white/25 md:p-4"
+      >
+        <span className="drop-shadow-[0_6px_12px_rgba(0,0,0,0.28)]">{item.emoji}</span>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 function YourTurnInteractive() {
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const rawMouseX = useMotionValue(0);
+  const rawMouseY = useMotionValue(0);
+  const mouseX = useSpring(rawMouseX, { stiffness: 200, damping: 28, mass: 0.4 });
+  const mouseY = useSpring(rawMouseY, { stiffness: 200, damping: 28, mass: 0.4 });
+  const ringX = useTransform(mouseX, (v) => v * 1.1);
+  const ringY = useTransform(mouseY, (v) => v * 1.1);
+  const ctaX = useTransform(mouseX, (v) => v * 0.22);
+  const ctaY = useTransform(mouseY, (v) => v * 0.22);
   const sectionRef = useRef<HTMLElement>(null);
 
   // Continuous scroll-linked motion from when this section enters until it leaves
@@ -80,45 +105,37 @@ function YourTurnInteractive() {
 
   const handleMove = (e: React.MouseEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    setMouse({
-      x: ((e.clientX - r.left) / r.width - 0.5) * 38,
-      y: ((e.clientY - r.top) / r.height - 0.5) * 26,
-    });
+    rawMouseX.set(((e.clientX - r.left) / r.width - 0.5) * 38);
+    rawMouseY.set(((e.clientY - r.top) / r.height - 0.5) * 26);
+  };
+
+  const handleLeave = () => {
+    rawMouseX.set(0);
+    rawMouseY.set(0);
   };
 
   return (
     <section
       ref={sectionRef}
       onMouseMove={handleMove}
-      onMouseLeave={() => setMouse({ x: 0, y: 0 })}
+      onMouseLeave={handleLeave}
       className="relative z-10 w-full overflow-hidden bg-[#FF5C00] px-5 pt-20 pb-0 text-center text-[#141413] sm:px-6 md:px-10 md:pt-28"
     >
       {/* Subtle geometric ring */}
       <motion.div
-        animate={{ x: mouse.x * 1.1, y: mouse.y * 1.1 }}
-        transition={{ duration: 0.5, ease: EASE }}
-        className="pointer-events-none absolute top-[34%] left-1/2 h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15 sm:h-[380px] sm:w-[380px] md:h-[560px] md:w-[560px]"
+        style={{ x: ringX, y: ringY }}
+        className="pointer-events-none absolute top-[34%] left-1/2 h-[260px] w-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15 will-change-transform sm:h-[380px] sm:w-[380px] md:h-[560px] md:w-[560px]"
       />
 
       {/* Interactive floating 3D emoji orbs in the background */}
       {FLOATING_EMOJIS.map((item, idx) => (
-        <motion.div
+        <ParallaxEmoji
           key={item.emoji}
-          animate={{
-            x: mouse.x * item.depth,
-            y: [mouse.y * item.depth - 6, mouse.y * item.depth + 8, mouse.y * item.depth - 6],
-            rotate: [item.rot - 4, item.rot + 4, item.rot - 4],
-          }}
-          whileHover={{ scale: 1.25, rotate: item.rot + 12 }}
-          transition={{
-            x: { duration: 0.4, ease: EASE },
-            y: { duration: 4.2 + idx * 0.4, repeat: Infinity, ease: 'easeInOut' },
-            rotate: { duration: 4.8 + idx * 0.3, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          className={`absolute ${item.pos} ${item.size} z-20 flex select-none items-center justify-center rounded-3xl bg-white/15 p-3 shadow-[0_18px_36px_rgba(0,0,0,0.18)] backdrop-blur-md ring-1 ring-white/25 md:p-4`}
-        >
-          <span className="drop-shadow-[0_6px_12px_rgba(0,0,0,0.28)]">{item.emoji}</span>
-        </motion.div>
+          item={item}
+          index={idx}
+          mouseX={mouseX}
+          mouseY={mouseY}
+        />
       ))}
 
       <div className="relative z-10 mx-auto max-w-4xl">
@@ -133,10 +150,7 @@ function YourTurnInteractive() {
         </Reveal>
 
         <Reveal delay={0.18} className="mt-8 flex items-center justify-center">
-          <motion.div
-            animate={{ x: mouse.x * 0.22, y: mouse.y * 0.22 }}
-            transition={{ duration: 0.3, ease: EASE }}
-          >
+          <motion.div style={{ x: ctaX, y: ctaY }} className="will-change-transform">
             <PillButton to="/contact" variant="light">
               Let&apos;s talk
             </PillButton>
@@ -152,6 +166,8 @@ function YourTurnInteractive() {
         <img
           src="/images/peeking-man.png"
           alt="3D designer wearing an ID card peeking up"
+          loading="lazy"
+          decoding="async"
           className="h-auto w-full max-w-[620px] object-contain object-bottom select-none"
         />
       </motion.div>
@@ -267,7 +283,7 @@ export default function Home() {
                 View work
               </PillButton>
               <PillButton
-                href="https://drive.google.com/file/d/1VHNgcQeeNG66pRImpfs4UxXOwicOO6mQ/view?usp=drivesdk"
+                href={SITE.resumeUrl}
                 variant="outline-dark"
               >
                 Resume
@@ -285,6 +301,9 @@ export default function Home() {
             <motion.img
               src="/images/hero-designer-desk.png"
               alt="3D designer working on laptop at desk"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               animate={{ y: [0, -8, 0] }}
               transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
               className="h-auto w-[118%] max-w-none -mx-[9%] object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.16)] select-none sm:mx-0 sm:w-[108%] sm:max-w-[720px] md:max-w-[820px] lg:w-[122%] lg:max-w-none lg:-mr-12 xl:w-[126%] xl:-mr-16"
@@ -327,6 +346,8 @@ export default function Home() {
                   src="/images/approach-pill-eyes.jpg"
                   alt=""
                   aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full scale-[1.08] object-cover object-[50%_42%] select-none"
                 />
               </motion.span>
@@ -364,6 +385,8 @@ export default function Home() {
                   src="/images/approach-pill-hair.jpg"
                   alt=""
                   aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full scale-[1.08] object-cover object-[50%_92%] select-none"
                 />
               </motion.span>

@@ -79,8 +79,8 @@ body {
 }
 
 .btn-water:hover {
-  color: #ffffff !important;
-  border-color: #ff5c00 !important;
+  color: #ffffff;
+  border-color: #ff5c00;
 }
 
 /* Playful hover sprinkles radiating around buttons */
@@ -140,5 +140,26 @@ body {
   html.has-custom-cursor,
   html.has-custom-cursor * {
     cursor: none !important;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select {
+    cursor: text !important;
+  }
+
+  html.has-custom-cursor select {
+    cursor: pointer !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn-water::before,
+  .btn-sprinkle {
+    transition: none;
   }
 }

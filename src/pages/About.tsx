@@ -45,7 +45,7 @@ function ExperienceItem({
           <a
             href={exp.link}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="mt-1 inline-flex w-fit items-center gap-1 text-sm font-semibold text-[#111110] transition-colors hover:text-[#FF5C00] dark:text-white"
           >
             {exp.company}
@@ -108,6 +108,9 @@ export default function About() {
             <img
               src="/images/peeking-man.png"
               alt="3D designer character"
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="h-auto w-[108%] max-w-none translate-y-[15%] object-contain object-bottom select-none sm:w-[112%] md:w-[122%] lg:w-[118%] md:-mr-6 lg:-mr-10"
             />
           </Reveal>
@@ -200,7 +203,7 @@ export default function About() {
             <PillButton to="/work" variant="dark">
               Explore my work
             </PillButton>
-            <PillButton href="https://drive.google.com/file/d/1VHNgcQeeNG66pRImpfs4UxXOwicOO6mQ/view?usp=drivesdk" variant="outline-dark">
+            <PillButton href={SITE.resumeUrl} variant="outline-dark">
               Resume
             </PillButton>
           </div>

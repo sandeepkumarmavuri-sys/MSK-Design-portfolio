@@ -116,6 +116,59 @@ export function StaggerItem({
 }
 
 /**
+ * Shared looping typewriter hook with configurable speeds and pause duration.
+ */
+export function useTypewriter(
+  phrases: readonly string[],
+  {
+    typeSpeed = 62,
+    deleteSpeed = 36,
+    pauseMs = 1000,
+    restartMs = 220,
+  }: {
+    typeSpeed?: number;
+    deleteSpeed?: number;
+    pauseMs?: number;
+    restartMs?: number;
+  } = {},
+): string {
+  const [index, setIndex] = useState(0);
+  const [displayed, setDisplayed] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const current = phrases[index];
+    if (!current) return;
+
+    let delay = deleting ? deleteSpeed : typeSpeed;
+    if (!deleting && displayed === current) {
+      delay = pauseMs;
+    } else if (deleting && displayed === '') {
+      delay = restartMs;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!deleting) {
+        if (displayed.length < current.length) {
+          setDisplayed(current.slice(0, displayed.length + 1));
+        } else {
+          setDeleting(true);
+        }
+      } else if (displayed.length > 0) {
+        setDisplayed(current.slice(0, displayed.length - 1));
+      } else {
+        setDeleting(false);
+        setIndex((prev) => (prev + 1) % phrases.length);
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [displayed, deleting, index, phrases, typeSpeed, deleteSpeed, pauseMs, restartMs]);
+
+  return displayed;
+}
+
+/**
  * Crisp looping typewriter animation for the 3 role titles with a 1-second pause on each.
  */
 export function RoleCycler({
@@ -125,39 +178,7 @@ export function RoleCycler({
   titles: readonly string[];
   className?: string;
 }) {
-  const [index, setIndex] = useState(0);
-  const [displayed, setDisplayed] = useState('');
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    const current = titles[index];
-    let delay = deleting ? 36 : 62;
-
-    if (!deleting && displayed === current) {
-      delay = 1000;
-    } else if (deleting && displayed === '') {
-      delay = 220;
-    }
-
-    const timer = setTimeout(() => {
-      if (!deleting) {
-        if (displayed.length < current.length) {
-          setDisplayed(current.slice(0, displayed.length + 1));
-        } else {
-          setDeleting(true);
-        }
-      } else {
-        if (displayed.length > 0) {
-          setDisplayed(current.slice(0, displayed.length - 1));
-        } else {
-          setDeleting(false);
-          setIndex((prev) => (prev + 1) % titles.length);
-        }
-      }
-    }, delay);
-
-    return () => clearTimeout(timer);
-  }, [displayed, deleting, index, titles]);
+  const displayed = useTypewriter(titles);
 
   return (
     <span className={`inline-flex min-h-[1.3em] items-center ${className}`} aria-live="polite">
@@ -239,7 +260,7 @@ export function PillButton({
         href={href}
         download={download}
         target={download ? undefined : '_blank'}
-        rel={download ? undefined : 'noreferrer'}
+        rel={download ? undefined : 'noopener noreferrer'}
         onClick={onClick}
         className="inline-block"
       >
