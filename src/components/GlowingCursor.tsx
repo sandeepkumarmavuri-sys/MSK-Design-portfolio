@@ -64,9 +64,27 @@ export function GlowingCursor() {
       }
     };
 
+    const syncCursorColor = () => {
+      if (!isVisible) return;
+      const nextColor = getCursorColorForPoint(targetX, targetY);
+      if (nextColor !== activeColor) {
+        activeColor = nextColor;
+        applyColor(activeColor);
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (!raf && !document.hidden) {
+        raf = requestAnimationFrame(updateTransforms);
+      }
+    };
+
     const updateTransforms = () => {
-      ringX += (targetX - ringX) * 0.2;
-      ringY += (targetY - ringY) * 0.2;
+      raf = 0;
+      const dx = targetX - ringX;
+      const dy = targetY - ringY;
+      ringX += dx * 0.2;
+      ringY += dy * 0.2;
 
       const scale = isPressed ? 0.78 : isHovering ? 1.45 : 1;
 
@@ -79,10 +97,13 @@ export function GlowingCursor() {
         dotRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%) scale(${isPressed ? 0.7 : isHovering ? 0.65 : 1})`;
       }
 
-      raf = requestAnimationFrame(updateTransforms);
+      if (isVisible && (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1)) {
+        scheduleFrame();
+      }
     };
 
     const onMove = (e: PointerEvent) => {
+      if (e.clientX === targetX && e.clientY === targetY) return;
       targetX = e.clientX;
       targetY = e.clientY;
       if (!isVisible) {
@@ -90,20 +111,12 @@ export function GlowingCursor() {
         ringY = targetY;
         isVisible = true;
       }
-      const nextColor = getCursorColorForPoint(targetX, targetY);
-      if (nextColor !== activeColor) {
-        activeColor = nextColor;
-        applyColor(activeColor);
-      }
+      syncCursorColor();
+      scheduleFrame();
     };
 
     const onScroll = () => {
-      if (!isVisible) return;
-      const nextColor = getCursorColorForPoint(targetX, targetY);
-      if (nextColor !== activeColor) {
-        activeColor = nextColor;
-        applyColor(activeColor);
-      }
+      syncCursorColor();
     };
 
     const onOver = (e: PointerEvent) => {
@@ -111,16 +124,25 @@ export function GlowingCursor() {
       isHovering = Boolean(
         target?.closest('a, button, [role="button"], input, select, textarea, label')
       );
+      scheduleFrame();
     };
 
     const onDown = () => {
       isPressed = true;
+      scheduleFrame();
     };
     const onUp = () => {
       isPressed = false;
+      scheduleFrame();
     };
     const onLeave = () => {
       isVisible = false;
+      scheduleFrame();
+    };
+    const onVisibilityChange = () => {
+      if (!document.hidden && isVisible) {
+        scheduleFrame();
+      }
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -129,9 +151,9 @@ export function GlowingCursor() {
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointerup', onUp, { passive: true });
     document.addEventListener('mouseleave', onLeave);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     applyColor(activeColor);
-    raf = requestAnimationFrame(updateTransforms);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -142,6 +164,7 @@ export function GlowingCursor() {
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
       document.removeEventListener('mouseleave', onLeave);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 

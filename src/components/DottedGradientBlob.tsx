@@ -32,21 +32,33 @@ export function DottedGradientBlob({ className = '' }: { className?: string }) {
 
     let width = 0;
     let height = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let isDark = document.documentElement.classList.contains('dark');
+    let isVisible = true;
+    let isPageVisible = !document.hidden;
     const vehicleAngles = new Map<string, number>();
 
     const resize = () => {
       if (!parent) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = parent.clientWidth || window.innerWidth;
       height = parent.clientHeight || window.innerHeight;
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      vehicleAngles.clear();
     };
     resize();
 
     const resizeObserver = new ResizeObserver(resize);
     if (parent) resizeObserver.observe(parent);
+
+    const themeObserver = new MutationObserver(() => {
+      isDark = document.documentElement.classList.contains('dark');
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
 
     let pointerActive = false;
     let pointerX = -9999;
@@ -75,9 +87,12 @@ export function DottedGradientBlob({ className = '' }: { className?: string }) {
     const period = GRID_SPACING * 5;
 
     const draw = (now: number) => {
+      if (!isVisible || !isPageVisible) {
+        raf = 0;
+        return;
+      }
       raf = requestAnimationFrame(draw);
       const t = reduceMotion ? 0 : (now - startTime) * 0.001;
-      const isDark = document.documentElement.classList.contains('dark');
 
       const cols = Math.ceil(width / GRID_SPACING) + 1;
       const rows = Math.ceil(height / GRID_SPACING) + 1;
@@ -167,11 +182,35 @@ export function DottedGradientBlob({ className = '' }: { className?: string }) {
       }
     };
 
-    raf = requestAnimationFrame(draw);
+    const startLoop = () => {
+      if (!raf && isVisible && isPageVisible) {
+        raf = requestAnimationFrame(draw);
+      }
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((entry) => entry.isIntersecting);
+        if (isVisible) startLoop();
+      },
+      { threshold: 0 },
+    );
+    intersectionObserver.observe(canvas);
+
+    const onVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    startLoop();
 
     return () => {
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
+      themeObserver.disconnect();
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('mouseleave', onPointerLeave);
     };

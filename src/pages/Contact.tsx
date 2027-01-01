@@ -1,14 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Send } from 'lucide-react';
 import { FAQS, SITE } from '../data/portfolio';
 import { Eyebrow, Reveal, Sprinkles } from '../components/MotionPrimitives';
+
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim();
+}
 
 export default function Contact() {
   const [openFaq, setOpenFaq] = useState<number>(0);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedMsg, setCopiedMsg] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const copyMsgTimerRef = useRef<number | null>(null);
   const [lastSent, setLastSent] = useState<{
     subject: string;
     body: string;
@@ -22,17 +28,32 @@ export default function Contact() {
     message: '',
   });
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (copyMsgTimerRef.current !== null) window.clearTimeout(copyMsgTimerRef.current);
+    };
+  }, []);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = `New Portfolio Inquiry — ${form.inquiryType} from ${form.name}`;
+    const cleanName = sanitizeHeaderValue(form.name);
+    const cleanEmail = sanitizeHeaderValue(form.email);
+    const cleanCompany = sanitizeHeaderValue(form.company);
+    const cleanTopic = sanitizeHeaderValue(form.inquiryType);
+    const cleanMessage = form.message.trim();
+
+    if (!cleanName || !cleanEmail || !cleanMessage) return;
+
+    const subject = `New Portfolio Inquiry — ${cleanTopic} from ${cleanName}`;
     const body = [
-      `Your name: ${form.name}`,
-      `Email: ${form.email}`,
-      `Company: ${form.company || 'Not provided'}`,
-      `Topic: ${form.inquiryType}`,
+      `Your name: ${cleanName}`,
+      `Email: ${cleanEmail}`,
+      `Company: ${cleanCompany || 'Not provided'}`,
+      `Topic: ${cleanTopic}`,
       '',
       'Message:',
-      form.message,
+      cleanMessage,
     ].join('\n');
     const mailto = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
@@ -52,16 +73,33 @@ export default function Contact() {
   };
 
   const copyStructuredMessage = () => {
-    if (!lastSent) return;
-    navigator.clipboard?.writeText(`Subject: ${lastSent.subject}\n\n${lastSent.body}`);
-    setCopiedMsg(true);
-    setTimeout(() => setCopiedMsg(false), 2000);
+    if (!lastSent || !navigator.clipboard?.writeText) return;
+    navigator.clipboard
+      .writeText(`Subject: ${lastSent.subject}\n\n${lastSent.body}`)
+      .then(() => {
+        setCopiedMsg(true);
+        if (copyMsgTimerRef.current !== null) window.clearTimeout(copyMsgTimerRef.current);
+        copyMsgTimerRef.current = window.setTimeout(() => {
+          setCopiedMsg(false);
+          copyMsgTimerRef.current = null;
+        }, 2000);
+      })
+      .catch(() => {});
   };
 
   const copyEmail = () => {
-    navigator.clipboard?.writeText(SITE.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (!navigator.clipboard?.writeText) return;
+    navigator.clipboard
+      .writeText(SITE.email)
+      .then(() => {
+        setCopied(true);
+        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => {
+          setCopied(false);
+          copyTimerRef.current = null;
+        }, 2000);
+      })
+      .catch(() => {});
   };
 
   return (
@@ -152,10 +190,14 @@ export default function Contact() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]">
+                    <label
+                      htmlFor="contact-name"
+                      className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]"
+                    >
                       Your name
                     </label>
                     <input
+                      id="contact-name"
                       required
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -164,10 +206,14 @@ export default function Contact() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]">
+                    <label
+                      htmlFor="contact-email"
+                      className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]"
+                    >
                       Email
                     </label>
                     <input
+                      id="contact-email"
                       required
                       type="email"
                       value={form.email}
@@ -180,10 +226,14 @@ export default function Contact() {
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]">
+                    <label
+                      htmlFor="contact-company"
+                      className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]"
+                    >
                       Company
                     </label>
                     <input
+                      id="contact-company"
                       value={form.company}
                       onChange={(e) => setForm({ ...form, company: e.target.value })}
                       placeholder="Company name"
@@ -191,10 +241,14 @@ export default function Contact() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]">
+                    <label
+                      htmlFor="contact-topic"
+                      className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]"
+                    >
                       Topic
                     </label>
                     <select
+                      id="contact-topic"
                       value={form.inquiryType}
                       onChange={(e) => setForm({ ...form, inquiryType: e.target.value })}
                       className="w-full rounded-xl border border-[#111110]/15 bg-white px-4 py-3 text-sm text-[#111110] outline-none transition-colors focus:border-[#FF5C00] dark:border-white/15 dark:bg-[#1C1C1A] dark:text-[#F5F4F0]"
@@ -208,10 +262,14 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]">
+                  <label
+                    htmlFor="contact-message"
+                    className="mb-1.5 block text-xs font-medium text-[#4A4945] dark:text-[#B8B6AF]"
+                  >
                     Message
                   </label>
                   <textarea
+                    id="contact-message"
                     required
                     rows={5}
                     value={form.message}
@@ -251,6 +309,8 @@ export default function Contact() {
                 <div key={faq.q} className="py-5">
                   <button
                     type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${idx}`}
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                     className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
                   >
@@ -266,6 +326,8 @@ export default function Contact() {
                   <AnimatePresence initial={false}>
                     {isOpen && (
                       <motion.div
+                        id={`faq-panel-${idx}`}
+                        role="region"
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}

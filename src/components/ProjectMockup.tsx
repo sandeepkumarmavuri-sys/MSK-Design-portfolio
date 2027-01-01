@@ -17,6 +17,7 @@ export function ProjectImage({
         src={src}
         alt={alt}
         loading="lazy"
+        decoding="async"
         className="h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
       />
     </div>
