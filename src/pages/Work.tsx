@@ -26,6 +26,7 @@ export default function Work() {
     <div>
       <section
         ref={heroRef}
+        data-cursor-theme="orange"
         className="w-full overflow-x-clip bg-[#FF5C00] px-5 pt-28 pb-16 text-[#141413] sm:px-6 md:px-10 md:pt-40 md:pb-24"
       >
         <div className="mx-auto max-w-[1440px]">
@@ -39,9 +40,9 @@ export default function Work() {
               className="block"
             >
               <motion.span
-                initial={{ opacity: 0, x: -72 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, ease: EASE }}
+                initial={{ opacity: 0, x: -72, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 1.05, ease: EASE }}
                 className="inline-block"
               >
                 The work I&apos;ve
@@ -52,9 +53,9 @@ export default function Work() {
               className="block"
             >
               <motion.span
-                initial={{ opacity: 0, x: 72 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.08, ease: EASE }}
+                initial={{ opacity: 0, x: 72, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 1.05, delay: 0.14, ease: EASE }}
                 className="inline-block"
               >
                 proud of
@@ -66,10 +67,14 @@ export default function Work() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-2">
-            {FILTERS.map((item) => (
-              <button
+            {FILTERS.map((item, idx) => (
+              <motion.button
                 key={item}
                 type="button"
+                initial={{ opacity: 0, y: 14, filter: 'blur(5px)' }}
+                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                viewport={{ once: false, amount: 0.1 }}
+                transition={{ duration: 0.65, delay: idx * 0.06, ease: EASE }}
                 onClick={() => setFilter(item)}
                 className={`cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition-colors ${
                   filter === item
@@ -78,7 +83,7 @@ export default function Work() {
                 }`}
               >
                 {item}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
@@ -90,9 +95,10 @@ export default function Work() {
             <motion.div
               key={project.slug}
               layout
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 32, filter: 'blur(6px)' }}
+              whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              viewport={{ once: false, amount: 0.1 }}
+              transition={{ delay: idx * 0.1, duration: 0.8, ease: EASE }}
               className="min-w-0"
             >
               <Link to={`/work/${project.slug}`} className="group block min-w-0">

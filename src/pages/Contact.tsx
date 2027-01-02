@@ -104,7 +104,7 @@ export default function Contact() {
 
   return (
     <div>
-      <section className="w-full overflow-x-clip bg-[#FF5C00] px-5 pt-28 pb-16 text-[#141413] sm:px-6 md:px-10 md:pt-40 md:pb-24">
+      <section data-cursor-theme="orange" className="w-full overflow-x-clip bg-[#FF5C00] px-5 pt-28 pb-16 text-[#141413] sm:px-6 md:px-10 md:pt-40 md:pb-24">
         <div className="mx-auto max-w-[1280px]">
           <Eyebrow onOrange>Contact</Eyebrow>
           <Reveal className="mt-4">

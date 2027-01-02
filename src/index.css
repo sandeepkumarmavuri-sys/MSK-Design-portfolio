@@ -13,6 +13,19 @@
   --dark-surface: #1e1e1c;
   --line: rgba(17, 17, 16, 0.09);
   --line-dark: rgba(255, 255, 255, 0.1);
+  /* transitions.dev motion tokens */
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --distance-base: 8px;
+  --distance-medium: 12px;
+  --blur-small: 2px;
+  --blur-medium: 3px;
 }
 
 html.dark {
@@ -25,7 +38,6 @@ html.dark {
 }
 
 html {
-  scroll-behavior: smooth;
   font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--paper);
   color: var(--ink);
@@ -153,9 +165,30 @@ body {
   }
 }
 
+@keyframes t-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.t-page-enter {
+  animation: t-page-in 0.75s var(--ease-smooth-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .t-page-enter {
+    animation: none;
   }
 
   .btn-water::before,

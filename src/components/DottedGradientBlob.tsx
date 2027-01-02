@@ -87,7 +87,7 @@ export function DottedGradientBlob({ className = '' }: { className?: string }) {
     const period = GRID_SPACING * 5;
 
     const draw = (now: number) => {
-      if (!isVisible || !isPageVisible) {
+      if (!isVisible || !isPageVisible || window.scrollY > window.innerHeight * 1.15) {
         raf = 0;
         return;
       }
@@ -183,7 +183,7 @@ export function DottedGradientBlob({ className = '' }: { className?: string }) {
     };
 
     const startLoop = () => {
-      if (!raf && isVisible && isPageVisible) {
+      if (!raf && isVisible && isPageVisible && window.scrollY <= window.innerHeight * 1.15) {
         raf = requestAnimationFrame(draw);
       }
     };
@@ -202,6 +202,7 @@ export function DottedGradientBlob({ className = '' }: { className?: string }) {
       if (isPageVisible) startLoop();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('scroll', startLoop, { passive: true });
 
     startLoop();
 
@@ -211,6 +212,7 @@ export function DottedGradientBlob({ className = '' }: { className?: string }) {
       themeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('scroll', startLoop);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('mouseleave', onPointerLeave);
     };

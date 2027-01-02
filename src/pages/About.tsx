@@ -30,10 +30,10 @@ function ExperienceItem({
   return (
     <motion.div
       ref={itemRef}
-      initial={{ opacity: 0, x: fromRight ? 72 : -72 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: false, amount: 0.2 }}
-      transition={{ duration: 0.62, ease: EASE }}
+      initial={{ opacity: 0, x: fromRight ? 72 : -72, filter: 'blur(5px)' }}
+      whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+      viewport={{ once: false, amount: 0.12 }}
+      transition={{ duration: 0.95, ease: EASE }}
       className="grid gap-6 py-10 md:grid-cols-12"
     >
       {/* Left column: Date + Company + Scroll-linked vertical progress bar underneath */}
@@ -87,7 +87,7 @@ function ExperienceItem({
 export default function About() {
   return (
     <div>
-      <section className="w-full overflow-hidden bg-[#FF5C00] px-5 pt-28 pb-0 text-[#141413] sm:px-6 md:px-10 md:pt-32">
+      <section data-cursor-theme="orange" className="w-full overflow-hidden bg-[#FF5C00] px-5 pt-28 pb-0 text-[#141413] sm:px-6 md:px-10 md:pt-32">
         <div className="mx-auto grid max-w-[1440px] items-end gap-4 md:grid-cols-12">
           <div className="pb-6 md:col-span-6 md:pb-28">
             <Eyebrow onOrange>About</Eyebrow>
@@ -139,7 +139,7 @@ export default function About() {
       </section>
 
       {/* Capabilities styled as Fuzz® /studio Services ("What we make.") with alternating left/right fade-in */}
-      <section className="w-full overflow-x-clip bg-[#FF5C00] px-5 py-16 text-[#141413] sm:px-6 sm:py-20 md:px-10 md:py-28">
+      <section data-cursor-theme="orange" className="w-full overflow-x-clip bg-[#FF5C00] px-5 py-16 text-[#141413] sm:px-6 sm:py-20 md:px-10 md:py-28">
         <div className="mx-auto max-w-[1280px]">
           <Eyebrow onOrange>Capabilities</Eyebrow>
           <Reveal className="mt-4">
@@ -152,10 +152,10 @@ export default function About() {
               return (
                 <motion.div
                   key={cap.number}
-                  initial={{ opacity: 0, x: fromLeft ? -72 : 72 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: false, amount: 0.15 }}
-                  transition={{ duration: 0.65, delay: idx * 0.05, ease: EASE }}
+                  initial={{ opacity: 0, x: fromLeft ? -72 : 72, filter: 'blur(5px)' }}
+                  whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                  viewport={{ once: false, amount: 0.12 }}
+                  transition={{ duration: 0.95, delay: idx * 0.08, ease: EASE }}
                   className="group grid gap-4 py-8 transition-colors duration-200 hover:bg-black/5 md:grid-cols-12 md:items-baseline md:gap-8 md:px-4 md:py-10"
                 >
                   <div className="font-display tabular-nums text-4xl text-[#141413]/45 transition-colors group-hover:text-[#141413] md:col-span-2 md:text-5xl">

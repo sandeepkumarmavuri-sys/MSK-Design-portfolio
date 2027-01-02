@@ -29,10 +29,10 @@ export function Eyebrow({
 
   return (
     <motion.div
-      initial={{ opacity: 0, filter: 'blur(8px)', x: -16 }}
-      whileInView={{ opacity: 1, filter: 'blur(0px)', x: 0 }}
-      viewport={{ once: false, amount: 0.18 }}
-      transition={{ duration: 0.48, ease: EASE }}
+      initial={{ opacity: 0, x: -24, filter: 'blur(5px)' }}
+      whileInView={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+      viewport={{ once: false, amount: 0.12 }}
+      transition={{ duration: 0.78, ease: EASE }}
       className={`inline-flex items-center gap-2 text-xs font-medium ${textClass} ${className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
@@ -44,7 +44,7 @@ export function Eyebrow({
 export function Reveal({
   children,
   delay = 0,
-  y = 22,
+  y = 34,
   className = '',
 }: {
   children: React.ReactNode;
@@ -54,10 +54,10 @@ export function Reveal({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, filter: 'blur(10px)', y }}
-      whileInView={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-      viewport={{ once: false, amount: 0.14 }}
-      transition={{ duration: 0.56, delay, ease: EASE }}
+      initial={{ opacity: 0, y, filter: 'blur(6px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      viewport={{ once: false, amount: 0.1 }}
+      transition={{ duration: 0.82, delay, ease: EASE }}
       className={className}
     >
       {children}
@@ -68,7 +68,7 @@ export function Reveal({
 export function StaggerGroup({
   children,
   className = '',
-  stagger = 0.08,
+  stagger = 0.12,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -78,7 +78,7 @@ export function StaggerGroup({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: false, amount: 0.12 }}
+      viewport={{ once: false, amount: 0.1 }}
       variants={{
         hidden: {},
         visible: { transition: { staggerChildren: stagger } },
@@ -100,12 +100,12 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, filter: 'blur(8px)', y: 20 },
+        hidden: { opacity: 0, y: 28, filter: 'blur(5px)' },
         visible: {
           opacity: 1,
-          filter: 'blur(0px)',
           y: 0,
-          transition: { duration: 0.52, ease: EASE },
+          filter: 'blur(0px)',
+          transition: { duration: 0.85, ease: EASE },
         },
       }}
       className={className}

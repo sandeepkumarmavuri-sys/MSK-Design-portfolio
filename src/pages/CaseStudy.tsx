@@ -134,7 +134,7 @@ export default function CaseStudy() {
   return (
     <div className="w-full overflow-x-clip bg-white text-[#111111] transition-colors dark:bg-[#111111] dark:text-[#F5F4F0]">
       {/* Fuzz® full-bleed electric orange hero band */}
-      <section className="w-full overflow-x-clip bg-[#FF5C00] px-5 pt-28 pb-14 text-[#141413] sm:px-6 md:px-10 md:pt-36 md:pb-20">
+      <section data-cursor-theme="orange" className="w-full overflow-x-clip bg-[#FF5C00] px-5 pt-28 pb-14 text-[#141413] sm:px-6 md:px-10 md:pt-36 md:pb-20">
         <div className="mx-auto max-w-[1320px]">
           <Link
             to="/work"

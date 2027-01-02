@@ -187,67 +187,6 @@ export const CAPABILITIES = [
   },
 ];
 
-export const TOOLS_MARQUEE = [
-  'Smart Food Safe',
-  'ConnectFor',
-  'Figma',
-  'Framer',
-  'Claude Code',
-  'AntiGravity AI',
-  'Lucide',
-  'Design Systems',
-  'AI Co-Pilots',
-];
-
-export const PROCESS_STEPS = [
-  {
-    number: '01',
-    label: 'Audit',
-    title: 'Look closely before drawing',
-    description:
-      'Talk to the people using the tool, walk through the current flow, and write down every bottleneck before opening Figma.',
-  },
-  {
-    number: '02',
-    label: 'Structure',
-    title: 'Untangle the logic first',
-    description:
-      'Turn conditional rules, permissions, and edge cases into plain language and simple flows engineers can build without guessing.',
-  },
-  {
-    number: '03',
-    label: 'Prototype',
-    title: 'Build fast with AI tools',
-    description:
-      'Combine Figma with AI co-pilots and code prototypes so stakeholders click through real states instead of debating static slides.',
-  },
-  {
-    number: '04',
-    label: 'Ship',
-    title: 'Measure what changed',
-    description:
-      'Document every component cleanly and track real outcomes like faster task completion, fewer errors, and less dev rework.',
-  },
-];
-
-export const HABITS = [
-  {
-    title: 'Logic before pixels',
-    description:
-      'Visual polish cannot rescue a confusing workflow. I untangle the underlying rules and information architecture first.',
-  },
-  {
-    title: 'AI as a practical tool',
-    description:
-      'I design AI-native product flows and use AI tools in my own workflow to test more ideas and reach working prototypes sooner.',
-  },
-  {
-    title: 'Systems over one-offs',
-    description:
-      'From unifying icons across 17 modules to setting up reusable components, I prefer patterns teams can maintain long term.',
-  },
-];
-
 export const EXPERIENCE = [
   {
     period: 'Oct 2025 – Jun 2026',

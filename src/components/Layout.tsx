@@ -166,7 +166,7 @@ function DecagonalStarBadge({
       >
         <svg
           viewBox="0 0 100 100"
-          className="h-full w-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+          className="h-full w-full"
           aria-hidden="true"
         >
           <path d={DECAGON_STAR_PATH} fill="#FF5C00" />
@@ -227,7 +227,7 @@ function UntouchableCharacterBadge({
           alt={alt}
           loading="lazy"
           decoding="async"
-          className={`h-auto w-full object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.48)] select-none ${
+          className={`h-auto w-full object-contain select-none ${
             flipX ? '-scale-x-100' : ''
           }`}
         />
@@ -341,7 +341,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <header
         className={`fixed top-0 left-0 right-0 z-40 w-full transition-all duration-300 ${
           scrolled
-            ? 'border-b border-[#111110]/12 bg-[#FAF9F6]/75 py-3 shadow-[0_6px_28px_rgba(17,17,16,0.06)] backdrop-blur-xl dark:border-white/15 dark:bg-[#141413]/78'
+            ? 'border-b border-[#111110]/12 bg-[#FAF9F6]/94 py-3 shadow-[0_4px_20px_rgba(17,17,16,0.06)] dark:border-white/15 dark:bg-[#141413]/94'
             : 'bg-transparent py-5'
         }`}
       >
@@ -420,6 +420,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             exit={{ opacity: 0, clipPath: 'circle(0% at 64px 40px)' }}
             transition={{ duration: 0.58, ease: EASE }}
             className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-[#141413] px-5 py-6 text-white md:px-12 md:py-10"
+            data-cursor-theme="dark"
           >
             <div className="flex items-center justify-between gap-3">
               <span className="font-display text-2xl text-white sm:text-4xl md:text-5xl">
@@ -522,12 +523,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="w-full flex-1 overflow-x-clip">{children}</main>
 
       {/* Fuzz®-inspired animated dark footer with centered full-width MSK-DESIGNS wordmark */}
-      <footer className="relative z-20 w-full overflow-hidden bg-[#141413] text-white">
+      <footer data-cursor-theme="dark" className="relative z-20 w-full overflow-hidden bg-[#141413] text-white">
         <div className="mx-auto w-full max-w-[1440px] px-5 pt-14 pb-10 sm:px-6 md:px-10 md:pt-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.15 }}
+            viewport={{ once: false, amount: 0.12 }}
             transition={{ duration: 0.55, ease: EASE }}
             className="grid grid-cols-2 gap-x-6 gap-y-10 pb-12 sm:grid-cols-2 sm:gap-10 sm:pb-14 lg:grid-cols-4"
           >
@@ -595,10 +596,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <motion.div
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: false, amount: 0.25 }}
+              viewport={{ once: false, amount: 0.15 }}
               variants={{
                 hidden: {},
-                visible: { transition: { staggerChildren: 0.045 } },
+                visible: { transition: { staggerChildren: 0.035 } },
               }}
               className="font-display flex w-full origin-center scale-y-[1.45] justify-center whitespace-nowrap text-center text-[13.5vw] leading-[0.86] tracking-tight text-white/95 sm:scale-y-[1.55] md:scale-y-[1.65] xl:text-[12.2vw]"
               aria-label={SITE.brand}
@@ -607,12 +608,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <motion.span
                   key={`${ch}-${idx}`}
                   variants={{
-                    hidden: { opacity: 0, y: '55%', filter: 'blur(14px)' },
+                    hidden: { opacity: 0, y: '50%', filter: 'blur(6px)' },
                     visible: {
                       opacity: 1,
                       y: '0%',
                       filter: 'blur(0px)',
-                      transition: { duration: 0.65, ease: EASE },
+                      transition: { duration: 0.85, ease: EASE },
                     },
                   }}
                   className="inline-block"

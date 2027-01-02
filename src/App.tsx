@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import Home from './pages/Home';
 
@@ -21,18 +21,22 @@ function PageFallback() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+
   return (
     <MotionConfig reducedMotion="user">
       <Layout>
         <Suspense fallback={<PageFallback />}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/work" element={<Work />} />
-            <Route path="/work/:slug" element={<CaseStudy />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <div key={pathname} className="t-page-enter w-full">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/work" element={<Work />} />
+              <Route path="/work/:slug" element={<CaseStudy />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </div>
         </Suspense>
       </Layout>
     </MotionConfig>

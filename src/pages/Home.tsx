@@ -18,6 +18,7 @@ import {
 import { ProjectImage } from '../components/ProjectMockup';
 import { DottedGradientBlob } from '../components/DottedGradientBlob';
 import { HeroToolOrbit } from '../components/HeroToolOrbit';
+import { useGsapScrollMotion } from '../components/GsapMotion';
 
 /** Crisp looping typewriter heading: Your turn → Say hello → We'll build together */
 const CTA_PHRASES = ['Your turn', 'Say hello', "We'll build together"] as const;
@@ -76,9 +77,9 @@ function ParallaxEmoji({
           y: { duration: 4.2 + index * 0.4, repeat: Infinity, ease: 'easeInOut' },
           rotate: { duration: 4.8 + index * 0.3, repeat: Infinity, ease: 'easeInOut' },
         }}
-        className="flex select-none items-center justify-center rounded-3xl bg-white/15 p-3 shadow-[0_18px_36px_rgba(0,0,0,0.18)] backdrop-blur-md ring-1 ring-white/25 md:p-4"
+        className="flex select-none items-center justify-center rounded-3xl bg-white/25 p-3 shadow-[0_12px_24px_rgba(0,0,0,0.14)] ring-1 ring-white/30 md:p-4"
       >
-        <span className="drop-shadow-[0_6px_12px_rgba(0,0,0,0.28)]">{item.emoji}</span>
+        <span>{item.emoji}</span>
       </motion.div>
     </motion.div>
   );
@@ -117,6 +118,7 @@ function YourTurnInteractive() {
   return (
     <section
       ref={sectionRef}
+      data-cursor-theme="orange"
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       className="relative z-10 w-full overflow-hidden bg-[#FF5C00] px-5 pt-20 pb-0 text-center text-[#141413] sm:px-6 md:px-10 md:pt-28"
@@ -176,6 +178,9 @@ function YourTurnInteractive() {
 }
 
 export default function Home() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  useGsapScrollMotion(pageRef);
+
   // Exact dynamic horizontal scroll distance for tablet (md+) & desktop
   const workSectionRef = useRef<HTMLDivElement>(null);
   const workViewportRef = useRef<HTMLDivElement>(null);
@@ -208,25 +213,25 @@ export default function Home() {
   const workBar = useTransform(workProgress, [0, 1], [0.12, 1]);
 
   return (
-    <div className="w-full">
+    <div ref={pageRef} className="w-full">
       {/* 1. HERO — Sticky on desktop so "The approach" slides smoothly up over it; normal flow on mobile/tablet so buttons are always reachable */}
       <section className="relative z-0 flex min-h-[100svh] w-full items-center overflow-hidden bg-[#FAF9F6] px-5 pt-20 pb-12 transition-colors dark:bg-[#0F0F0E] sm:px-6 sm:pt-24 sm:pb-14 md:px-10 md:pt-28 md:pb-16 lg:sticky lg:top-0 lg:min-h-[92vh] lg:pt-28 lg:pb-16">
         <DottedGradientBlob className="z-0" />
         <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="order-1 space-y-4 sm:space-y-5 lg:col-span-6 lg:space-y-6">
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE }}
+              initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 0.8, ease: EASE }}
               className="text-base font-semibold text-[#D94C00] dark:text-[#FF7A2E] sm:text-xl lg:text-2xl"
             >
               <RoleCycler titles={ROLE_TITLES} />
             </motion.div>
 
             <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: EASE }}
+              data-gsap-blur
+              data-gsap-hero="true"
+              data-gsap-delay="0.06"
               className="font-display text-[clamp(2rem,6vw,4.6rem)] leading-[0.98] text-[#111110] dark:text-[#F5F4F0]"
             >
               Transforming B2B problems into{' '}
@@ -234,9 +239,9 @@ export default function Home() {
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.16, ease: EASE }}
+              initial={{ opacity: 0, y: 24, filter: 'blur(5px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 0.9, delay: 0.25, ease: EASE }}
               className="max-w-lg text-sm leading-relaxed text-[#4A4945] dark:text-[#B8B6AF] sm:text-base lg:text-lg"
             >
               I turn data-heavy SaaS workflows and technical rules into usable software. Focused on
@@ -245,9 +250,9 @@ export default function Home() {
 
             {/* About me button removed; View work + Resume remain */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.24, ease: EASE }}
+              transition={{ duration: 0.85, delay: 0.42, ease: EASE }}
               className="flex flex-wrap items-center gap-3 pt-1 sm:pt-2"
             >
               <PillButton to="/work" variant="dark">
@@ -264,9 +269,9 @@ export default function Home() {
 
           {/* 3D designer working at desk illustration with diagonal 3D orbiting tool logos */}
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            initial={{ opacity: 0, y: 36, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.14, ease: EASE }}
+            transition={{ duration: 1.15, delay: 0.2, ease: EASE }}
             className="order-2 flex items-end justify-center lg:col-span-6 lg:justify-end"
           >
             <HeroToolOrbit className="w-full">
@@ -277,7 +282,7 @@ export default function Home() {
                 decoding="async"
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="h-auto w-[118%] max-w-none -mx-[9%] object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.16)] select-none sm:mx-0 sm:w-[108%] sm:max-w-[720px] md:max-w-[820px] lg:w-[122%] lg:max-w-none lg:-mr-12 xl:w-[126%] xl:-mr-16"
+                className="h-auto w-[118%] max-w-none -mx-[9%] object-contain select-none sm:mx-0 sm:w-[108%] sm:max-w-[720px] md:max-w-[820px] lg:w-[122%] lg:max-w-none lg:-mr-12 xl:w-[126%] xl:-mr-16"
               />
             </HeroToolOrbit>
           </motion.div>
@@ -285,7 +290,7 @@ export default function Home() {
       </section>
 
       {/* 2. THE APPROACH — Compact orange rounded sheet sliding up over sticky Hero */}
-      <section className="relative z-10 w-full overflow-x-clip rounded-t-[32px] bg-[#FF5C00] px-5 py-12 text-[#141413] shadow-[0_-24px_60px_rgba(0,0,0,0.16)] sm:rounded-t-[40px] sm:px-8 sm:py-16 md:rounded-t-[64px] md:px-10 md:py-20">
+      <section data-cursor-theme="orange" className="relative z-10 w-full overflow-x-clip rounded-t-[32px] bg-[#FF5C00] px-5 py-12 text-[#141413] shadow-[0_-24px_60px_rgba(0,0,0,0.16)] sm:rounded-t-[40px] sm:px-8 sm:py-16 md:rounded-t-[64px] md:px-10 md:py-20">
         <div className="mx-auto max-w-[1440px]">
           <Eyebrow onOrange>The approach</Eyebrow>
 
@@ -294,15 +299,12 @@ export default function Home() {
             className="font-display mt-6 flex flex-col gap-[0.28em] text-[clamp(2.25rem,9.8vw,5.6rem)] uppercase leading-[0.9] tracking-[-0.02em] text-[#141413] sm:text-[clamp(2.15rem,5.2vw,5.6rem)]"
           >
             {/* Line 1: left-aligned */}
-            <motion.span
-              initial={{ opacity: 0, filter: 'blur(14px)', x: -32 }}
-              whileInView={{ opacity: 1, filter: 'blur(0px)', x: 0 }}
-              viewport={{ once: false, amount: 0.2 }}
-              transition={{ duration: 0.7, ease: EASE }}
+            <span
+              data-gsap-blur
               className="block text-left md:whitespace-nowrap"
             >
               We turn messy B2B
-            </motion.span>
+            </span>
 
             {/* Line 2: indented right with glasses pill locked in proportion on the left */}
             <span className="flex flex-wrap items-center justify-start gap-[0.26em] sm:flex-nowrap sm:justify-end sm:pl-[5%] md:justify-start md:pl-[7%]">
@@ -323,28 +325,24 @@ export default function Home() {
                   className="h-full w-full scale-[1.08] object-cover object-[50%_42%] select-none"
                 />
               </motion.span>
-              <motion.span
-                initial={{ opacity: 0, filter: 'blur(14px)', x: 32 }}
-                whileInView={{ opacity: 1, filter: 'blur(0px)', x: 0 }}
-                viewport={{ once: false, amount: 0.2 }}
-                transition={{ duration: 0.7, delay: 0.06, ease: EASE }}
+              <span
+                data-gsap-blur
+                data-gsap-delay="0.06"
                 className="sm:whitespace-nowrap"
               >
                 logic into products
-              </motion.span>
+              </span>
             </span>
 
             {/* Line 3: right-aligned with headphones pill locked in proportion on the right */}
             <span className="flex flex-wrap items-center justify-start gap-[0.26em] sm:flex-nowrap sm:justify-end sm:pr-[1%] md:pr-[2%]">
-              <motion.span
-                initial={{ opacity: 0, filter: 'blur(14px)', x: -32 }}
-                whileInView={{ opacity: 1, filter: 'blur(0px)', x: 0 }}
-                viewport={{ once: false, amount: 0.2 }}
-                transition={{ duration: 0.7, delay: 0.12, ease: EASE }}
+              <span
+                data-gsap-blur
+                data-gsap-delay="0.12"
                 className="sm:whitespace-nowrap"
               >
                 people look at twice.
-              </motion.span>
+              </span>
               <motion.span
                 initial={{ opacity: 0, scale: 0.72 }}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -368,7 +366,7 @@ export default function Home() {
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.25 }}
+            viewport={{ once: false, amount: 0.15 }}
             transition={{ duration: 0.55, delay: 0.1, ease: EASE }}
             className="mt-8 flex flex-col items-start justify-between gap-6 border-t border-[#141413]/20 pt-6 md:flex-row md:items-end"
           >
@@ -388,7 +386,7 @@ export default function Home() {
       </section>
 
       {/* 3. CASE STUDIES — Horizontal Scroll + Progress Bar on Tablet (md+) & Desktop */}
-      <section ref={workSectionRef} className="relative z-10 w-full bg-[#141413] text-white md:h-[260vh]">
+      <section ref={workSectionRef} data-cursor-theme="dark" className="relative z-10 w-full bg-[#141413] text-white md:h-[260vh]">
         <div className="w-full overflow-x-clip px-5 py-16 sm:px-6 sm:py-20 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:justify-between md:px-10 md:py-16">
           <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-end justify-between gap-6">
             <div>
